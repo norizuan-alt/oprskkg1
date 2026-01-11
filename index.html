@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Laporan OPR - SK (F) Kota Gelanggi 01</title>
+    <!-- Library untuk PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #34495e;
+            --bg-color: #f4f7f6;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Header App */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .logo-box img {
+            height: 80px;
+            object-fit: contain;
+        }
+
+        .header-title {
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            margin: 0;
+            color: var(--primary-color);
+            text-transform: uppercase;
+        }
+
+        /* Form Styling */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--primary-color);
+        }
+
+        input[type="text"], input[type="date"], input[type="time"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .upload-section {
+            background: #f9f9f9;
+            padding: 15px;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .btn-generate {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: background 0.3s;
+        }
+
+        .btn-generate:hover {
+            background-color: #219150;
+        }
+
+        /* PDF Template (Hidden from screen) */
+        #pdf-template {
+            display: none;
+            width: 100%;
+            padding: 40px;
+            background: white;
+            box-sizing: border-box;
+        }
+
+        .pdf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .pdf-table th, .pdf-table td {
+            border: 1px solid #000;
+            padding: 10px;
+            text-align: left;
+            vertical-align: top;
+            font-size: 12pt;
+        }
+
+        .pdf-table th {
+            background-color: #f2f2f2;
+            width: 30%;
+        }
+
+        .pdf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .pdf-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 14pt;
+            text-decoration: underline;
+            margin: 10px 0;
+            text-transform: uppercase;
+        }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin-top: 15px;
+        }
+
+        .image-grid img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border: 1px solid #ccc;
+        }
+
+        @media screen and (max-width: 600px) {
+            .grid-inputs { grid-template-columns: 1fr; }
+            .app-header { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header App -->
+    <header class="app-header">
+        <div class="logo-box">
+            <img src="https://i.postimg.cc/fRd0r7Y7/Logo-Sekolah.png" alt="Logo Sekolah">
+        </div>
+        <div class="header-title">
+            <h1>Laporan OPR <br> SK (Felda) Kota Gelanggi 01</h1>
+        </div>
+        <div class="logo-box">
+            <img src="https://i.postimg.cc/HkW6r53X/TS25.png" alt="Logo TS25">
+        </div>
+    </header>
+
+    <!-- Form Input -->
+    <form id="reportForm">
+        <div class="form-group">
+            <label>Nama Program / Aktiviti</label>
+            <input type="text" id="namaProgram" placeholder="Contoh: Kejohanan Sukan Tahunan" required>
+        </div>
+
+        <div class="form-group">
+            <label>Anjuran</label>
+            <input type="text" id="anjuran" placeholder="Contoh: Unit Kokurikulum" required>
+        </div>
+
+        <div class="grid-inputs">
+            <div class="form-group">
+                <label>Tarikh</label>
+                <input type="date" id="tarikh" required>
+            </div>
+            <div class="form-group">
+                <label>Masa</label>
+                <input type="text" id="masa" placeholder="Contoh: 8:00 Pagi - 12:00 Tengah Hari" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Tempat</label>
+            <input type="text" id="tempat" placeholder="Contoh: Dewan Bestari SKKG01" required>
+        </div>
+
+        <div class="form-group">
+            <label>Sasaran</label>
+            <input type="text" id="sasaran" placeholder="Contoh: Semua Murid Tahap 2" required>
+        </div>
+
+        <div class="form-group">
+            <label>Objektif</label>
+            <textarea id="objektif" placeholder="Nyatakan objektif program..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Aktiviti</label>
+            <textarea id="aktiviti" placeholder="Ringkasan aktiviti yang dijalankan..."></textarea>
+        </div>
+
+        <div class="upload-section">
+            <label>Muat Naik Gambar (Maksimum 6 Keping)</label>
+            <input type="file" id="gambarInput" accept="image/*" multiple onchange="handleImages(this)">
+            <p style="font-size: 0.8rem; color: #666;">Format: JPG/PNG. Pilih sehingga 6 gambar.</p>
+            <div id="preview" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px;"></div>
+        </div>
+
+        <button type="button" class="btn-generate" onclick="generatePDF()">JANA PDF</button>
+    </form>
+</div>
+
+<!-- Template PDF (Hidden) -->
+<div id="pdf-content-wrapper">
+    <div id="pdf-template">
+        <div class="pdf-header">
+            <img src="https://i.postimg.cc/fRd0r7Y7/Logo-Sekolah.png" height="70">
+            <div style="text-align: center;">
+                <h3 style="margin: 0;">SK (FELDA) KOTA GELANGGI 01</h3>
+                <p style="margin: 0; font-size: 10pt;">27000 Jerantut, Pahang Darul Makmur</p>
+            </div>
+            <img src="https://i.postimg.cc/HkW6r53X/TS25.png" height="70">
+        </div>
+
+        <div class="pdf-title">LAPORAN OPR (ONE PAGE REPORT)</div>
+
+        <table class="pdf-table">
+            <tr>
+                <th>NAMA PROGRAM / AKTIVITI</th>
+                <td id="p_nama"></td>
+            </tr>
+            <tr>
+                <th>ANJURAN</th>
+                <td id="p_anjuran"></td>
+            </tr>
+            <tr>
+                <th>TARIKH / MASA / TEMPAT</th>
+                <td><span id="p_tarikh"></span> | <span id="p_masa"></span> | <span id="p_tempat"></span></td>
+            </tr>
+            <tr>
+                <th>SASARAN</th>
+                <td id="p_sasaran"></td>
+            </tr>
+            <tr>
+                <th>OBJEKTIF</th>
+                <td id="p_objektif"></td>
+            </tr>
+            <tr>
+                <th>RINGKASAN AKTIVITI</th>
+                <td id="p_aktiviti"></td>
+            </tr>
+        </table>
+
+        <div class="pdf-title" style="margin-top: 20px; font-size: 11pt;">GAMBAR AKTIVITI</div>
+        <div class="image-grid" id="p_images">
+            <!-- Gambar akan dimasukkan di sini -->
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedImages = [];
+
+    // Fungsi Preview Gambar
+    function handleImages(input) {
+        const preview = document.getElementById('preview');
+        preview.innerHTML = '';
+        selectedImages = [];
+        
+        const files = Array.from(input.files).slice(0, 6); // Ambil maks 6
+
+        files.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                selectedImages.push(e.target.result);
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.style.width = '80px';
+                img.style.height = '80px';
+                img.style.objectFit = 'cover';
+                img.style.borderRadius = '4px';
+                preview.appendChild(img);
+            }
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // Fungsi Jana PDF
+    async function generatePDF() {
+        // Ambil data dari form
+        const nama = document.getElementById('namaProgram').value;
+        const anjuran = document.getElementById('anjuran').value;
+        const tarikh = document.getElementById('tarikh').value;
+        const masa = document.getElementById('masa').value;
+        const tempat = document.getElementById('tempat').value;
+        const sasaran = document.getElementById('sasaran').value;
+        const objektif = document.getElementById('objektif').value;
+        const aktiviti = document.getElementById('aktiviti').value;
+
+        if(!nama || !tarikh) {
+            alert("Sila isi sekurang-kurangnya Nama Program dan Tarikh.");
+            return;
+        }
+
+        // Masukkan data ke dalam template PDF
+        document.getElementById('p_nama').innerText = nama;
+        document.getElementById('p_anjuran').innerText = anjuran;
+        document.getElementById('p_tarikh').innerText = tarikh;
+        document.getElementById('p_masa').innerText = masa;
+        document.getElementById('p_tempat').innerText = tempat;
+        document.getElementById('p_sasaran').innerText = sasaran;
+        document.getElementById('p_objektif').innerText = objektif;
+        document.getElementById('p_aktiviti').innerText = aktiviti;
+
+        // Masukkan gambar ke grid PDF
+        const imgGrid = document.getElementById('p_images');
+        imgGrid.innerHTML = '';
+        selectedImages.forEach(src => {
+            const img = document.createElement('img');
+            img.src = src;
+            imgGrid.appendChild(img);
+        });
+
+        // Tunjukkan template sekejap untuk proses jana
+        const element = document.getElementById('pdf-template');
+        element.style.display = 'block';
+
+        const opt = {
+            margin:       10,
+            filename:     `Laporan_OPR_${nama}.pdf`,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        // Jana PDF
+        try {
+            await html2pdf().set(opt).from(element).save();
+        } catch (error) {
+            console.error(error);
+        } finally {
+            element.style.display = 'none';
+        }
+    }
+</script>
+
+</body>
+</html>
